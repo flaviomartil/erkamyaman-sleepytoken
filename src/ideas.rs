@@ -87,7 +87,7 @@ pub fn redact(text: &str) -> String {
             r"(?i)bearer\s+[A-Za-z0-9._\-]{16,}",
             r"(?i)(?:password|passwd|secret|token|api[_-]?key)\s*[:=]\s*\S+",
             r"[A-Za-z0-9+/=_\-]{40,}",
-            r"[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}",
+            r"[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.\p{L}+",
         ]
         .iter()
         .filter_map(|p| Regex::new(p).ok())
@@ -242,6 +242,8 @@ mod tests {
         assert!(!t.contains("example.com"));
         assert!(!t.contains("xyz123"));
         assert_eq!(redact("upgrade to react@18.3.1"), "upgrade to react@18.3.1");
+        assert!(!redact("mail alice@例子.公司").contains("例子"));
+        assert!(!redact("mail alice@corp.c").contains("alice@corp.c"));
     }
 
     #[test]
@@ -256,6 +258,8 @@ mod tests {
             "password: hunter2hunter2",
             "QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVphYmNkZWZnaGlq",
             "a.b@example.com",
+            "alice@例子.公司",
+            "alice@corp.c",
         ] {
             let out = redact(&format!("x {secret} y"));
             assert!(!out.contains(secret), "{secret} survived: {out}");
