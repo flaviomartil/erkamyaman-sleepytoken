@@ -396,7 +396,9 @@ fn prose<'a>(body: &[&'a str]) -> Vec<&'a str> {
             }
             item_indent = None;
         }
-        if checkbox(raw).is_some() || ideas::starts_like_idea(line) {
+        if checkbox(raw).is_some()
+        || (ideas::starts_like_idea(line) && label_text(line).chars().count() >= 8)
+    {
             item_indent = Some(indent(raw));
             continue;
         }
